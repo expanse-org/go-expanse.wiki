@@ -1,51 +1,51 @@
 # JavaScript Runtime Environment
 
-Ethereum implements a **javascript runtime environment** (JSRE) that can be used in either interactive (console) or non-interactive (script) mode.
+Expanse implements a **javascript runtime environment** (JSRE) that can be used in either interactive (console) or non-interactive (script) mode.
  
-Ethereum's Javascript console exposes the full [web3 JavaScript Dapp API](https://github.com/ethereum/wiki/wiki/JavaScript-API) and the [admin API](https://github.com/ethereum/go-ethereum/wiki/JavaScript-Console#javascript-console-api).
+Expanse's Javascript console exposes the full [web3 JavaScript Dapp API](https://github.com/expanse/wiki/wiki/JavaScript-API) and the [admin API](https://github.com/expanse-project/go-expanse/wiki/JavaScript-Console#javascript-console-api).
 
 ## Interactive use: the JSRE REPL  Console
 
-The `ethereum CLI` executable `geth` has a JavaScript console (a **Read, Evaluate & Print Loop** = REPL exposing the JSRE), which can be started with the `console` or `attach` subcommand. The `console` subcommands starts the geth node and then opens the console. The `attach` subcommand will not start the geth node but instead tries to open the console on a running geth instance.
+The `expanse CLI` executable `gexp` has a JavaScript console (a **Read, Evaluate & Print Loop** = REPL exposing the JSRE), which can be started with the `console` or `attach` subcommand. The `console` subcommands starts the gexp node and then opens the console. The `attach` subcommand will not start the gexp node but instead tries to open the console on a running gexp instance.
 
-    $ geth console
-    $ geth attach
+    $ gexp console
+    $ gexp attach
 
-The attach node accepts an endpoint in case the geth node is running with a non default ipc endpoint or you would like to connect over the rpc interface.
+The attach node accepts an endpoint in case the gexp node is running with a non default ipc endpoint or you would like to connect over the rpc interface.
 
-    $ geth attach ipc:/some/custom/path
-    $ geth attach rpc:http://191.168.1.1:8545
+    $ gexp attach ipc:/some/custom/path
+    $ gexp attach rpc:http://191.168.1.1:8545
 
-Note that by default the geth node doesn't start the rpc service and not all functionality is provided over this interface due to security reasons. These defaults can be overridden when the `--rpcapi` argument when the geth node is started, or with [admin.startRPC](admin_startRPC).
+Note that by default the gexp node doesn't start the rpc service and not all functionality is provided over this interface due to security reasons. These defaults can be overridden when the `--rpcapi` argument when the gexp node is started, or with [admin.startRPC](admin_startRPC).
 
 If you need log information, start with:
 
-    $ geth --verbosity 5 console 2>> /tmp/eth.log
+    $ gexp --verbosity 5 console 2>> /tmp/eth.log
 
 Otherwise mute your logs, so that it does not pollute your console:
 
-    $ geth console 2>> /dev/null
+    $ gexp console 2>> /dev/null
 
 or 
 
-    $ geth --verbosity 0 console
+    $ gexp --verbosity 0 console
 
-Note: Since the database can only be accessed by one process, this means you cannot run `geth console` if you have an instance of geth already running.
+Note: Since the database can only be accessed by one process, this means you cannot run `gexp console` if you have an instance of gexp already running.
 
 ## Non-interactive use: JSRE script mode
 
 It's also possible to execute files to the JavaScript intepreter. The `console` and `attach` subcommand accept the `--exec` argument which is a javascript statement. 
 
-    $ geth --exec "eth.blockNumber" attach
+    $ gexp --exec "eth.blockNumber" attach
 
-This prints the current block number of a running geth instance.
+This prints the current block number of a running gexp instance.
 
 Or execute a script with more complex statements with:
 
-    $ geth --exec 'loadScript("/tmp/checkbalances.js")' attach
-    $ geth --jspath "/tmp" --exec 'loadScript("checkbalances.js")' attach
+    $ gexp --exec 'loadScript("/tmp/checkbalances.js")' attach
+    $ gexp --jspath "/tmp" --exec 'loadScript("checkbalances.js")' attach
 
-Find an example script [here](https://github.com/ethereum/go-ethereum/wiki/Contracts-and-Transactions#example-script)
+Find an example script [here](https://github.com/expanse-project/go-expanse/wiki/Contracts-and-Transactions#example-script)
 
 Use the `--jspath <path/to/my/js/root>` to set a libdir for your js scripts. Parameters to `loadScript()` with no absolute path will be understood relative to this directory.
 
@@ -53,36 +53,36 @@ You can exit the console cleanly by typing `exit` or simply with `CTRL-C`.
 
 ## Caveat 
 
-The go-ethereum JSRE uses the [Otto JS VM](https://github.com/robertkrimen/otto) which has some limitations:
+The go-expanse JSRE uses the [Otto JS VM](https://github.com/robertkrimen/otto) which has some limitations:
 
 * "use strict" will parse, but does nothing.
 * The regular expression engine (re2/regexp) is not fully compatible with the ECMA5 specification.
 
-Note that the other known limitation of Otto (namely the lack of timers) is taken care of. Ethereum JSRE implements both `setTimeout` and `setInterval`. In addition to this, the console provides `admin.sleep(seconds)` as well as a "blocktime sleep" method `admin.sleepBlocks(number)`. 
+Note that the other known limitation of Otto (namely the lack of timers) is taken care of. Expanse JSRE implements both `setTimeout` and `setInterval`. In addition to this, the console provides `admin.sleep(seconds)` as well as a "blocktime sleep" method `admin.sleepBlocks(number)`. 
 
-Since `ethereum.js` uses the [`bignumer.js`](https://github.com/MikeMcl/bignumber.js) library (MIT Expat Licence), it is also autoloded.
+Since `expanse.js` uses the [`bignumer.js`](https://github.com/MikeMcl/bignumber.js) library (MIT Expat Licence), it is also autoloded.
 
 ## Timers
 
-In addition to the full functionality of JS (as per ECMA5), the ethereum JSRE is augmented with various timers. It implements `setInterval`, `clearInterval`, `setTimeout`, `clearTimeout` you may be used to using in browser windows. It also provides implementation for `admin.sleep(seconds)` and a block based timer, `admin.sleepBlocks(n)` which sleeps till the number of new blocks added is equal to or greater than `n`, think "wait for n confirmations". 
+In addition to the full functionality of JS (as per ECMA5), the expanse JSRE is augmented with various timers. It implements `setInterval`, `clearInterval`, `setTimeout`, `clearTimeout` you may be used to using in browser windows. It also provides implementation for `admin.sleep(seconds)` and a block based timer, `admin.sleepBlocks(n)` which sleeps till the number of new blocks added is equal to or greater than `n`, think "wait for n confirmations". 
 
 # Management APIs
 
-Beside the official [DApp API](https://github.com/ethereum/wiki/wiki/JSON-RPC) interface the go ethereum node has support for additional management API's. These API's are offered using [JSON-RPC](http://www.jsonrpc.org/specification) and follow the same conventions as used in the DApp API. The go ethereum package comes with a console client which has support for all additional API's.
+Beside the official [DApp API](https://github.com/expanse/wiki/wiki/JSON-RPC) interface the go expanse node has support for additional management API's. These API's are offered using [JSON-RPC](http://www.jsonrpc.org/specification) and follow the same conventions as used in the DApp API. The go expanse package comes with a console client which has support for all additional API's.
 
 # How to
-It is possible to specify the set of API's which are offered over an interface with the `--${interface}api` command line argument for the go ethereum daemon. Where `${interface}` can be `rpc` for the `http` interface or `ipc` for an unix socket on unix or named pipe on Windows.
+It is possible to specify the set of API's which are offered over an interface with the `--${interface}api` command line argument for the go expanse daemon. Where `${interface}` can be `rpc` for the `http` interface or `ipc` for an unix socket on unix or named pipe on Windows.
 
-For example, `geth --ipcapi "admin,eth,miner" --rpcapi "eth,web3"` will
+For example, `gexp --ipcapi "admin,eth,miner" --rpcapi "eth,web3"` will
 * enable the admin, official DApp and miner API over the IPC interface
 * enable the eth and web3 API over the RPC interface
 
-Please note that offering an API over the `rpc` interface will give everyone access to the API who can access this interface (e.g. DApp's). So be careful which API's you enable. By default geth enables all API's over the `ipc` interface and only the db,eth,net and web3 API's over the `rpc` interface.
+Please note that offering an API over the `rpc` interface will give everyone access to the API who can access this interface (e.g. DApp's). So be careful which API's you enable. By default gexp enables all API's over the `ipc` interface and only the db,eth,net and web3 API's over the `rpc` interface.
 
 To determine which API's an interface provides the `modules` transaction can be used, e.g. over an `ipc` interface on unix systems:
 
 ```
-echo '{"jsonrpc":"2.0","method":"modules","params":[],"id":1}' | nc -U $datadir/geth.ipc
+echo '{"jsonrpc":"2.0","method":"modules","params":[],"id":1}' | nc -U $datadir/gexp.ipc
 ```
 will give all enabled modules including the version number:
 ```
@@ -105,15 +105,15 @@ will give all enabled modules including the version number:
 ```
 
 ## Integration
-These additional API's follow the same conventions as the official DApp API. Web3 can be [extended](https://github.com/ethereum/web3.js/pull/229) and used to consume these additional API's. 
+These additional API's follow the same conventions as the official DApp API. Web3 can be [extended](https://github.com/expanse/web3.js/pull/229) and used to consume these additional API's. 
 
-The different functions are split into multiple smaller logically grouped API's. Examples are given for the [Javascript console](https://github.com/ethereum/go-ethereum/wiki/JavaScript-Console) but can easily be converted to a rpc request.
+The different functions are split into multiple smaller logically grouped API's. Examples are given for the [Javascript console](https://github.com/expanse-project/go-expanse/wiki/JavaScript-Console) but can easily be converted to a rpc request.
 
 **2 examples:**
 
 * Console: `miner.start()`
 
-* IPC: `echo '{"jsonrpc":"2.0","method":"miner_start","params":[],"id":1}' | nc -U $datadir/geth.ipc`
+* IPC: `echo '{"jsonrpc":"2.0","method":"miner_start","params":[],"id":1}' | nc -U $datadir/gexp.ipc`
 
 * RPC: `curl -X POST --data '{"jsonrpc":"2.0","method":"miner_start","params":[],"id":74}' localhost:8545`
 
@@ -121,7 +121,7 @@ With the number of THREADS as an arguments:
 
 * Console: `miner.start(4)`
 
-* IPC: `echo '{"jsonrpc":"2.0","method":"miner_start","params":[4],"id":1}' | nc -U $datadir/geth.ipc`
+* IPC: `echo '{"jsonrpc":"2.0","method":"miner_start","params":[4],"id":1}' | nc -U $datadir/gexp.ipc`
 
 * RPC: `curl -X POST --data '{"jsonrpc":"2.0","method":"miner_start","params":[4],"id":74}' localhost:8545`
 
@@ -311,7 +311,7 @@ information on the node.
 ```
 > admin.nodeInfo
 {
-   Name: 'Ethereum(G)/v0.9.36/darwin/go1.4.1',
+   Name: 'Expanse(G)/v0.9.36/darwin/go1.4.1',
    NodeUrl: 'enode://c32e13952965e5f7ebc85b02a2eb54b09d55f553161c6729695ea34482af933d0a4b035efb5600fc5c3ea9306724a8cbd83845bb8caaabe0b599fc444e36db7e@89.42.0.12:30303',
    NodeID: '0xc32e13952965e5f7ebc85b02a2eb54b09d55f553161c6729695ea34482af933d0a4b035efb5600fc5c3ea9306724a8cbd83845bb8caaabe0b599fc444e36db7e',
    IP: '89.42.0.12',
@@ -322,7 +322,7 @@ information on the node.
 }
 ```
 
-To connect to a node, use the [enode-format](https://github.com/ethereum/wiki/wiki/enode-url-format) nodeUrl as an argument to [addPeer](#adminaddpeer) or with CLI param `bootnodes`.
+To connect to a node, use the [enode-format](https://github.com/expanse/wiki/wiki/enode-url-format) nodeUrl as an argument to [addPeer](#adminaddpeer) or with CLI param `bootnodes`.
 
 ***
 
@@ -330,7 +330,7 @@ To connect to a node, use the [enode-format](https://github.com/ethereum/wiki/wi
 
     admin.addPeer(nodeURL)
 
-Pass a `nodeURL` to connect a to a peer on the network. The `nodeURL` needs to be in [enode URL format](https://github.com/ethereum/wiki/wiki/enode-url-format). geth will maintain the connection until it
+Pass a `nodeURL` to connect a to a peer on the network. The `nodeURL` needs to be in [enode URL format](https://github.com/expanse/wiki/wiki/enode-url-format). gexp will maintain the connection until it
 shuts down and attempt to reconnect if the connection drops intermittently.
 
 You can find out your own node URL by using [nodeInfo](#adminnodeinfo) or looking at the logs when the node boots up e.g.:
@@ -363,7 +363,7 @@ an array of objects with information about connected peers.
 
 ```
 > admin.peers
-[ { ID: '0x6cdd090303f394a1cac34ecc9f7cda18127eafa2a3a06de39f6d920b0e583e062a7362097c7c65ee490a758b442acd5c80c6fce4b148c6a391e946b45131365b', Name: 'Ethereum(G)/v0.9.0/linux/go1.4.1', Caps: 'eth/56, shh/2', RemoteAddress: '54.169.166.226:30303', LocalAddress: '10.1.4.216:58888' } { ID: '0x4f06e802d994aaea9b9623308729cf7e4da61090ffb3615bc7124c5abbf46694c4334e304be4314392fafcee46779e506c6e00f2d31371498db35d28adf85f35', Name: 'Mist/v0.9.0/linux/go1.4.2', Caps: 'eth/58, shh/2', RemoteAddress: '37.142.103.9:30303', LocalAddress: '10.1.4.216:62393' } ]
+[ { ID: '0x6cdd090303f394a1cac34ecc9f7cda18127eafa2a3a06de39f6d920b0e583e062a7362097c7c65ee490a758b442acd5c80c6fce4b148c6a391e946b45131365b', Name: 'Expanse(G)/v0.9.0/linux/go1.4.1', Caps: 'eth/56, shh/2', RemoteAddress: '54.169.166.226:30303', LocalAddress: '10.1.4.216:58888' } { ID: '0x4f06e802d994aaea9b9623308729cf7e4da61090ffb3615bc7124c5abbf46694c4334e304be4314392fafcee46779e506c6e00f2d31371498db35d28adf85f35', Name: 'Mist/v0.9.0/linux/go1.4.2', Caps: 'eth/58, shh/2', RemoteAddress: '37.142.103.9:30303', LocalAddress: '10.1.4.216:62393' } ]
 ```
 ***
 
@@ -410,7 +410,7 @@ admin.exportChain('path/to/file')
 
      admin.startRPC(host, portNumber, corsheader, modules)
 
-Starts the HTTP server for the [JSON-RPC](https://github.com/ethereum/wiki/wiki/JSON-RPC). 
+Starts the HTTP server for the [JSON-RPC](https://github.com/expanse/wiki/wiki/JSON-RPC). 
 
 ##### Returns
 
@@ -429,7 +429,7 @@ admin.startRPC("127.0.0.1", 8545, "*", "web3,db,net,eth")
 
     admin.stopRPC() 
 
-Stops the HTTP server for the [JSON-RPC](https://github.com/ethereum/wiki/wiki/JSON-RPC).
+Stops the HTTP server for the [JSON-RPC](https://github.com/expanse/wiki/wiki/JSON-RPC).
 
 ##### Returns
 
@@ -466,7 +466,7 @@ directory on success
 
 ```javascript
 admin.datadir
-'/Users/username/Library/Ethereum'
+'/Users/username/Library/Expanse'
 ```
 
 ***
@@ -513,7 +513,7 @@ deactivate NatSpec: when sending a transaction, the user  will be prompted with 
 
      admin.getContractInfo(address)
 
-this will retrieve the [contract info json](https://github.com/ethereum/go-ethereum/wiki/Contracts-and-Transactions#contract-info-metadata) for a contract on the address
+this will retrieve the [contract info json](https://github.com/expanse-project/go-expanse/wiki/Contracts-and-Transactions#contract-info-metadata) for a contract on the address
 
 ##### Returns
 
@@ -532,7 +532,7 @@ returns the contract info object
 
     admin.saveInfo(contract.info, filename);
 
-will write [contract info json](https://github.com/ethereum/go-ethereum/wiki/Contracts-and-Transactions#contract-info-metadata) into the target file, calculates its content hash. This content hash then can used to associate a public url with where the contract info is publicly available and verifiable. If you register the codehash (hash of the code of the contract on contractaddress).
+will write [contract info json](https://github.com/expanse-project/go-expanse/wiki/Contracts-and-Transactions#contract-info-metadata) into the target file, calculates its content hash. This content hash then can used to associate a public url with where the contract info is publicly available and verifiable. If you register the codehash (hash of the code of the contract on contractaddress).
 
 ##### Returns
 
@@ -590,7 +590,7 @@ admin.register(primary, contractaddress, contenthash);
 
     admin.registerUrl(address, codehash, contenthash);
 
-this will register a contant hash to the contract' codehash. This will be used to locate [contract info json](https://github.com/ethereum/go-ethereum/wiki/Contracts-and-Transactions#contract-info-metadata)
+this will register a contant hash to the contract' codehash. This will be used to locate [contract info json](https://github.com/expanse-project/go-expanse/wiki/Contracts-and-Transactions#contract-info-metadata)
 files. Address in the first parameter will be used to send the transaction. 
 
 ##### Returns
@@ -626,7 +626,7 @@ admin.registerUrl(primary, contenthash, "file://"+filename);
 
     miner.start(threadCount)
 
-Starts [mining](see https://github.com/ethereum/go-ethereum/wiki/Mining) on with the given `threadNumber` of parallel threads. This is an optional argument.
+Starts [mining](see https://github.com/expanse-project/go-expanse/wiki/Mining) on with the given `threadNumber` of parallel threads. This is an optional argument.
 
 ##### Returns
 
@@ -665,7 +665,7 @@ miner.stop()
 
     miner.startAutoDAG()
 
-Starts automatic pregeneration of the [ethash DAG](https://github.com/ethereum/wiki/wiki/Ethash-DAG). This process make sure that the DAG for the subsequent epoch is available allowing mining right after the new epoch starts. If this is used by most network nodes, then blocktimes are expected to be normal at epoch transition. Auto DAG is switched on automatically when mining is started and switched off when the miner stops. 
+Starts automatic pregeneration of the [ethash DAG](https://github.com/expanse/wiki/wiki/Ethash-DAG). This process make sure that the DAG for the subsequent epoch is available allowing mining right after the new epoch starts. If this is used by most network nodes, then blocktimes are expected to be normal at epoch transition. Auto DAG is switched on automatically when mining is started and switched off when the miner stops. 
 
 ##### Returns
 
@@ -677,7 +677,7 @@ Starts automatic pregeneration of the [ethash DAG](https://github.com/ethereum/w
 
     miner.stopAutoDAG()
 
-Stops automatic pregeneration of the [ethash DAG](https://github.com/ethereum/wiki/wiki/Ethash-DAG). Auto DAG is switched off automatically when mining is stops.
+Stops automatic pregeneration of the [ethash DAG](https://github.com/expanse/wiki/wiki/Ethash-DAG). Auto DAG is switched off automatically when mining is stops.
 
 ##### Returns
 
@@ -743,7 +743,7 @@ Returns the current hash rate in H/s.
     debug.setHead(blockNumber)
 
 **Sets** the current head of the blockchain to the block referred to by _blockNumber_.
-See [web3.eth.getBlock](https://github.com/ethereum/wiki/wiki/JavaScript-API#web3ethgetblock) for more details on block fields and lookup by number or hash.
+See [web3.eth.getBlock](https://github.com/expanse/wiki/wiki/JavaScript-API#web3ethgetblock) for more details on block fields and lookup by number or hash.
 
 ##### Returns 
 
@@ -777,7 +777,7 @@ hash in hex format
     debug.processBlock(blockNumber)
 
 Processes the given block referred to by _blockNumber_ with the VM in debug mode.
-See [web3.eth.getBlock](https://github.com/ethereum/wiki/wiki/JavaScript-API#web3ethgetblock) for more details on block fields and lookup by number or hash.
+See [web3.eth.getBlock](https://github.com/expanse/wiki/wiki/JavaScript-API#web3ethgetblock) for more details on block fields and lookup by number or hash.
 In combination with `setHead`, this can be used to replay processing of a block to debug VM execution.
 
 ##### Returns 
@@ -796,7 +796,7 @@ In combination with `setHead`, this can be used to replay processing of a block 
     debug.getBlockRlp(blockNumber)
 
 Returns the hexadecimal representation of the RLP encoding of the block.
-See [web3.eth.getBlock](https://github.com/ethereum/wiki/wiki/JavaScript-API#web3ethgetblock) for more details on block fields and lookup by number or hash.
+See [web3.eth.getBlock](https://github.com/expanse/wiki/wiki/JavaScript-API#web3ethgetblock) for more details on block fields and lookup by number or hash.
 
 ##### Returns 
 
@@ -816,7 +816,7 @@ The hex representation of the RLP encoding of the block.
 
 Prints information about the block such as size, total difficulty, as well as header fields properly formatted.
 
-See [web3.eth.getBlock](https://github.com/ethereum/wiki/wiki/JavaScript-API#web3ethgetblock) for more details on block fields and lookup by number or hash.
+See [web3.eth.getBlock](https://github.com/expanse/wiki/wiki/JavaScript-API#web3ethgetblock) for more details on block fields and lookup by number or hash.
 
 ##### Returns
 
@@ -867,7 +867,7 @@ Uncles:
 ##### Returns
 
 the raw dump of a block referred to by block number or block hash or undefined if the block is not found. 
-see [web3.eth.getBlock](https://github.com/ethereum/wiki/wiki/JavaScript-API#web3ethgetblock) for more details on block fields and lookup by number or hash.
+see [web3.eth.getBlock](https://github.com/expanse/wiki/wiki/JavaScript-API#web3ethgetblock) for more details on block fields and lookup by number or hash.
 
 ##### Example
 
@@ -885,7 +885,7 @@ see [web3.eth.getBlock](https://github.com/ethereum/wiki/wiki/JavaScript-API#web
 
 ##### Returns
 
-Collection of metrics, see for more information [this](https://github.com/ethereum/go-ethereum/wiki/Metrics-and-Monitoring) wiki page.
+Collection of metrics, see for more information [this](https://github.com/expanse-project/go-expanse/wiki/Metrics-and-Monitoring) wiki page.
 
 ##### Example
 
@@ -902,7 +902,7 @@ Collection of metrics, see for more information [this](https://github.com/ethere
 
      loadScript('/path/to/myfile.js');
 
-Loads a JavaScript file and executes it. Relative paths are interpreted as relative to `jspath` which is specified as a command line flag, see [Command Line Options](https://github.com/ethereum/go-ethereum/wiki/Command-Line-Options). 
+Loads a JavaScript file and executes it. Relative paths are interpreted as relative to `jspath` which is specified as a command line flag, see [Command Line Options](https://github.com/expanse-project/go-expanse/wiki/Command-Line-Options). 
 
 #### sleep 
 
@@ -922,17 +922,17 @@ Sleeps for s seconds.
 ***
 
 #### web3
-The `web3` exposes all methods of the [JavaScript API](https://github.com/ethereum/wiki/wiki/JavaScript-API).
+The `web3` exposes all methods of the [JavaScript API](https://github.com/expanse/wiki/wiki/JavaScript-API).
 
 ***
 
 #### net
-The `net` is a shortcut for [web3.net](https://github.com/ethereum/wiki/wiki/JavaScript-API#web3net).
+The `net` is a shortcut for [web3.net](https://github.com/expanse/wiki/wiki/JavaScript-API#web3net).
 
 ***
 
 #### eth
-The `eth` is a shortcut for [web3.eth](https://github.com/ethereum/wiki/wiki/JavaScript-API#web3eth). In addition to the `web3` and `eth` interfaces exposed by [web3.js](https://github.com/ethereum/web3.js) a few additional calls are exposed.
+The `eth` is a shortcut for [web3.eth](https://github.com/expanse/wiki/wiki/JavaScript-API#web3eth). In addition to the `web3` and `eth` interfaces exposed by [web3.js](https://github.com/expanse/web3.js) a few additional calls are exposed.
 
 ***
 
@@ -966,11 +966,11 @@ eth.resend(tx, web3.toWei(10, "szabo"))
 
 
 #### shh
-The `shh` is a shortcut for [web3.shh](https://github.com/ethereum/wiki/wiki/JavaScript-API#web3shh).
+The `shh` is a shortcut for [web3.shh](https://github.com/expanse/wiki/wiki/JavaScript-API#web3shh).
 
 ***
 
 #### db
-The `db` is a shortcut for [web3.db](https://github.com/ethereum/wiki/wiki/JavaScript-API#web3db).
+The `db` is a shortcut for [web3.db](https://github.com/expanse/wiki/wiki/JavaScript-API#web3db).
 
 ***
