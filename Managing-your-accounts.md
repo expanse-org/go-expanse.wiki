@@ -8,7 +8,7 @@ Repeat: It is NOT possible to access your account without a password and there i
 
 **Note**: the key file name naming convention changed as of `0.9.36`. This document is meant to reflect accurate information on accounts as used by the frontier release. 
 
-The ethereum CLI `geth` provides account management via the `account` subcommand:
+The ethereum CLI `gexp` provides account management via the `account` subcommand:
 
 ```
 account command [arguments...]
@@ -41,7 +41,7 @@ SUBCOMMANDS:
 
 ```
 
-You can get info about further subcommands by `geth account help <subcommand>`
+You can get info about further subcommands by `gexp account help <subcommand>`
 
 Accounts can also be managed via the [Javascript Console](https://github.com/ethereum/go-ethereum/wiki/JavaScript-Console)
 
@@ -51,7 +51,7 @@ Accounts can also be managed via the [Javascript Console](https://github.com/eth
 #### creating an account 
 
 ```
-$ geth account new
+$ gexp account new
 Your new account is locked with a password. Please give a password. Do not forget this password.
 Passphrase:
 Repeat Passphrase:
@@ -61,7 +61,7 @@ Address: {168bc315a2ee09042d83d7c5811b533620531f67}
 #### Listing accounts
 
 ```
-$ geth account list
+$ gexp account list
 Account #0: {a94f5374fce5edbc8e2a8697c15331677e6ebf0b}
 Account #1: {c385233b188811c9f355d4caec14df86d6248235}
 Account #2: {7f444580bfef4b9bc7e14eb7fb2a029336b07c9d}
@@ -70,7 +70,7 @@ Account #2: {7f444580bfef4b9bc7e14eb7fb2a029336b07c9d}
 #### Import private key
 
 ```
-$ geth --datadir /someOtherEthDataDir  account import ./key.prv
+$ gexp --datadir /someOtherEthDataDir  account import ./key.prv
 The new account will be encrypted with a passphrase.
 Please enter a passphrase now.
 Passphrase:
@@ -81,7 +81,7 @@ Address: {7f444580bfef4b9bc7e14eb7fb2a029336b07c9d}
 #### Account update
 
 ```
-$ geth account update a94f5374fce5edbc8e2a8697c15331677e6ebf0b
+$ gexp account update a94f5374fce5edbc8e2a8697c15331677e6ebf0b
 Unlocking account a94f5374fce5edbc8e2a8697c15331677e6ebf0b | Attempt 1/3
 Passphrase:
 0xa94f5374fce5edbc8e2a8697c15331677e6ebf0b
@@ -99,13 +99,13 @@ You supply a plaintext password file as argument to the `--password` flag. The d
 Supplying the password directly as part of the command line is not recommended, but you can always use shell trickery to get round this restriction.
 
 ```
-$ geth --password /path/to/password account new
+$ gexp --password /path/to/password account new
 
-$ geth --password /path/to/password account update b0047c606f3af7392e073ed13253f8f4710b08b6
+$ gexp --password /path/to/password account update b0047c606f3af7392e073ed13253f8f4710b08b6
 
-$ geth account list
+$ gexp account list
 
-$ geth --datadir /someOtherEthDataDir --password /path/to/anotherpassword account import ./key.prv
+$ gexp --datadir /someOtherEthDataDir --password /path/to/anotherpassword account import ./key.prv
 ```
 
 # Creating accounts
@@ -113,7 +113,7 @@ $ geth --datadir /someOtherEthDataDir --password /path/to/anotherpassword accoun
 ## Creating a new account
 
 ```
-geth account new
+gexp account new
 ```
 
 Creates a new account and prints the address.
@@ -129,7 +129,7 @@ The account is saved in encrypted format. You **must** remember this passphrase 
 For non-interactive use the passphrase can be specified with the `--password` flag:
 
 ```
-geth --password <passwordfile> account new
+gexp --password <passwordfile> account new
 ```
 
 Note, this is meant to be used for testing only, it is a bad idea to save your
@@ -138,7 +138,7 @@ password to file or expose in any other way.
 ## Creating an account by importing a private key
 
 ```
-    geth account import <keyfile>
+    gexp account import <keyfile>
 ```
 
 Imports an unencrypted private key from `<keyfile>` and creates a new account and prints the address.
@@ -153,7 +153,7 @@ You must remember this passphrase to unlock your account in the future.
 For non-interactive use the passphrase can be specified with the `--password` flag:
 
 ```
-geth --password <passwordfile> account import <keyfile>
+gexp --password <passwordfile> account import <keyfile>
 ```
 
 **Note**:
@@ -176,8 +176,8 @@ cat > /path/to/password
 You can update an existing account on the command line with the `update` subcommand with the account address or index as parameter. 
 
 ```
-geth account update b0047c606f3af7392e073ed13253f8f4710b08b6
-geth account update 2
+gexp account update b0047c606f3af7392e073ed13253f8f4710b08b6
+gexp account update 2
 ```
 
 
@@ -189,7 +189,7 @@ format to the newest format or change the password for an account.
 
 For non-interactive use the passphrase can be specified with the `--password` flag:
 
-    geth --password <passwordfile> account new
+    gexp --password <passwordfile> account new
 
 Since only one password can be given, only format update can be performed,
 changing your password is only possible interactively.
@@ -204,7 +204,7 @@ After a successful update, all previous formats/versions of that same key will b
 Importing your presale wallet is very easy. If you remember your password that is:
 
 ```
-geth wallet import /path/to/my/presale.wallet
+gexp wallet import /path/to/my/presale.wallet
 ```
 
 will prompt for your password and imports your ether presale account.
@@ -218,7 +218,7 @@ passwordfile as argument containing the wallet password in cleartext.
 From the command line, call the CLI with:
 
 ```
-$ geth account list
+$ gexp account list
 Account #0: {d1ade25ccd3d550a7eb532ac759cac7be09c2719}
 Account #1: {da65665fc30803cb1fb7e6d86691e20b1826dee0}
 Account #2: {e470b1a7d2c9c5c6f03bbaa8fa20db6d404a0c32}
@@ -253,8 +253,8 @@ If you want to use an account non-interactively, you need to unlock it. You can 
 
 Unlocking one account:
 ```
-geth --password <(echo this is not secret!) account new 
-geth --password <(echo this is not secret!) --unlock primary --rpccorsdomain localhost --verbosity 6 2>> geth.log 
+gexp --password <(echo this is not secret!) account new 
+gexp --password <(echo this is not secret!) --unlock primary --rpccorsdomain localhost --verbosity 6 2>> gexp.log 
 ```
 
 Instead of the account address, you can use integer indexes which refers to the address position in the account listing (and corresponds to order of creation)
@@ -262,7 +262,7 @@ Instead of the account address, you can use integer indexes which refers to the 
 The command line allows you to unlock multiple accounts. In this case the argument to unlock is a whitespace delimited list of accounts addresses or indexes. 
 
 ```
-geth --unlock "0x407d73d8a49eeb85d32cf465507dd71d507100c1 0 5 e470b1a7d2c9c5c6f03bbaa8fa20db6d404a0c32"
+gexp --unlock "0x407d73d8a49eeb85d32cf465507dd71d507100c1 0 5 e470b1a7d2c9c5c6f03bbaa8fa20db6d404a0c32"
 ```
 
 If this construction is used non-interactively, your password file will need to contain the respective passwords for the accounts in question, one per line. 
@@ -302,12 +302,12 @@ That can then be executed with:
   eth.accounts[3]: 0xf4dd5c3794f1fd0cdc0327a83aa472609c806e99 	balance: 6 ether
 ```
 
-Since this function will disappear after restarting geth, it can be helpful to store commonly used functions to be recalled later. The [loadScript](https://github.com/ethereum/go-ethereum/wiki/JavaScript-Console#loadscript) function makes this very easy.
+Since this function will disappear after restarting gexp, it can be helpful to store commonly used functions to be recalled later. The [loadScript](https://github.com/ethereum/go-ethereum/wiki/JavaScript-Console#loadscript) function makes this very easy.
 
-First, save the `checkAllBalances()` function definition to a file on your computer. For example, `/Users/username/gethload.js`. Then load the file from the interactive console:
+First, save the `checkAllBalances()` function definition to a file on your computer. For example, `/Users/username/gexpload.js`. Then load the file from the interactive console:
 
 ```
-> loadScript("/Users/username/gethload.js")
+> loadScript("/Users/username/gexpload.js")
 true
 ```
 
