@@ -87,6 +87,18 @@ sudo nano /etc/ngnix/sites-available/default
 
 ### Copy & Paste
 ```
+upstream rpc  {
+  server 127.0.0.1:9656;
+  server 157.230.222.147:9656;
+  server 128.199.51.233:9656;
+}
+
+upstream ws  {
+  server 127.0.0.1:9657;
+  server 157.230.222.147:9657;
+  server 128.199.51.233:9657;
+}
+
 server {
 
   listen 443 ssl;
@@ -106,6 +118,16 @@ server {
     ssl_prefer_server_ciphers on;
 
 
+    location / {
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-NginX-Proxy true;
+        proxy_pass    http://rpc;
+    }
 
   location ^~ /ws {
       proxy_http_version 1.1;
@@ -115,7 +137,7 @@ server {
       proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
       proxy_set_header Host $http_host;
       proxy_set_header X-NginX-Proxy true;
-      proxy_pass   http://127.0.0.1:9657/;
+      proxy_pass   http://ws;
   }
 
   location ^~ /rpc {
@@ -126,7 +148,7 @@ server {
       proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
       proxy_set_header Host $http_host;
       proxy_set_header X-NginX-Proxy true;
-      proxy_pass    http://127.0.0.1:9656/;
+      proxy_pass    http://rpc;
   }
 }
 ```
