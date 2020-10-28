@@ -89,14 +89,10 @@ sudo nano /etc/ngnix/sites-available/default
 ```
 upstream rpc  {
   server 127.0.0.1:9656;
-  server 157.230.222.147:9656;
-  server 128.199.51.233:9656;
 }
 
 upstream ws  {
   server 127.0.0.1:9657;
-  server 157.230.222.147:9657;
-  server 128.199.51.233:9657;
 }
 
 server {
